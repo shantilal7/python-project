@@ -1,195 +1,310 @@
-# Jenkins Flask Web Application
+# # Flask App Deployment
 
 ## 💡 Introduction
 
-This project is a simple web application built with **Python** and **Flask**. It starts a web server (port **5000**) and returns a text message when a user opens the home page. A second route, `/health`, returns a JSON status response that can be used for health checks.
+The **Python Flask Application** is a simple web application developed using Python and the Flask framework. It contains two routes that display messages in a web browser.
 
-The home page message confirms a successful deployment through Jenkins and mentions that a webhook was added. The project is intended for practicing Python application deployment and Jenkins-based CI/CD workflows.
+The application is deployed on a Linux server using Gunicorn as the WSGI server. GitHub is used to manage the source code, while Jenkins automates the build and deployment process. GitHub Webhooks can trigger Jenkins whenever changes are pushed to the repository.
 
-## 🎯 Objectives
+This project demonstrates the basic implementation of a Python web application and its deployment using CI/CD concepts.
 
-- Create a web server using Python and Flask.
-- Handle HTTP requests with Flask routes.
-- Display responses on the `/` and `/health` pages.
-- Manage application dependencies using `requirements.txt`.
-- Define a build and deploy pipeline using a `Jenkinsfile`.
-- Practice Jenkins integration and webhook-triggered automation.
+### Objectives
 
-## 🏗️ Architecture
+- Develop a web application using Python Flask.
+- Create multiple routes to display different messages.
+- Manage application code using Git and GitHub.
+- Install Python dependencies using `pip`.
+- Run the application using Gunicorn.
+- Deploy the application on a Linux server.
+- Integrate Jenkins with GitHub Webhooks to automate builds and deployment.
 
-```
-User/Browser → HTTP GET / or /health → AWS EC2 (Linux) → Flask (app.py, port 5000) → Response
-```
+## 🏗️ Architectural Diagram
 
-With the CI/CD setup:
+The following diagram illustrates the application's deployment architecture:
 
-```
-GitHub push → Webhook → Jenkins → Build & deploy to EC2 → Restart app
-```
+<img width="1536" height="1024" alt="e58c97cc-ebff-4d7e-9af6-c6cbf193854a" src="https://github.com/user-attachments/assets/d48beade-dbda-4d3f-a7dd-71a303ca46d9" />
 
-### Components
 
-| Component | Role |
-|-----------|------|
-| **Frontend – Web Browser** | Sends requests and displays the response |
-| **Backend – Python** | Runs the application code |
-| **Web Framework – Flask** | Routes HTTP requests and returns responses |
-| **Configuration – requirements.txt** | Lists the Python dependencies |
-| **CI/CD – Jenkins and Webhook** | Triggers the pipeline automatically on every GitHub push |
-| **Pipeline – Jenkinsfile** | Defines the checkout, install and deploy stages |
+### Architecture Components
 
-## 📁 Project Structure
-
-```
-.
-├── app.py             # Flask application
-├── requirements.txt   # Python dependencies
-├── Jenkinsfile        # Jenkins pipeline definition
-└── README.md
-```
+- **Application – Python Flask:** Handles HTTP requests and returns responses to users.
+- **Source Code Management – GitHub:** Stores the application source code and tracks changes.
+- **CI/CD – Jenkins:** Automates the build and deployment workflow when configured with the required pipeline.
+- **Webhook – GitHub Webhooks:** Notifies Jenkins about repository events, such as code pushes.
+- **Server – Linux:** Provides the environment required to run the application.
+- **WSGI Server – Gunicorn:** Runs the Flask application and handles incoming HTTP requests.
+- **Virtual Environment – Python venv:** Provides an isolated environment for the application's Python dependencies.
 
 ## 📥 Input
 
-The application receives an HTTP GET request from the user's browser.
+The application receives HTTP requests through a web browser.
 
-| Input | Description |
-|-------|-------------|
-| URL | `http://localhost:5000/` or `http://localhost:5000/health` |
-| HTTP Method | `GET` |
-| Port | `5000` |
-| Routes | `/` and `/health` |
-| Request Body | Not required |
+Users can access the application using the public IP address of the server and the appropriate port.
+
+### Application Routes
+
+The application routes.
+
+| Route | URL | Description |
+|---|---|---|
+| Home Page | `http://<SERVER-PUBLIC-IP>:5000/` | Displays the deployment success message. |
+
 
 ### Input Process
 
 1. The user opens a web browser.
-2. The user accesses `http://<server-ip>:5000/` or `/health`.
-3. The browser sends an HTTP GET request.
-4. Flask matches the request to the correct route function.
-5. The function prepares the response.
+2. The user enters the server's public IP address and port `5000`.
+3. The browser sends an HTTP request to the Flask application.
+4. Flask identifies the requested route.
+5. The application returns the appropriate response.
+6. The browser displays the response to the user.
+
+### Application Code
+
+The `app.py` file contains the Flask application.
+
+```python
+from flask import Flask
+import os
+
+app = Flask(__name__)
+<img width="1917" height="1078" alt="Screenshot 2026-10-18 125255" src="https://github.com/user-attachments/assets/08774abe-7a63-4e7e-9609-8a068d540798" />
+
+@app.route('/')
+def hello_geek():
+    return 'successfully deployed python application through jenkins!!!!!!!!!, added webhook'
+
+@app.route('/hi')
+def hell():
+    return '<h1>Hiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii from Flask & Docker</h1>'
+
+if __name__ == "__main__":
+    port = int(os.environ.get('PORT', 5000))
+    app.run(debug=True, host='0.0.0.0', port=port)
+```
+
+### Code Explanation
+
+- `Flask(__name__)` creates the Flask application.
+- `@app.route('/')` defines the home page.
+- `@app.route('/hi')` defines the second route.
+- `os.environ.get('PORT', 5000)` reads the port from the environment or uses port `5000` by default.
+- `app.run()` starts the Flask development server when the file is executed directly.
+
+**Note:** The code above enables debug mode. For production deployment, disable debug mode and run the application using Gunicorn.
 
 ## 📤 Output
 
-| Route | Function | Response |
-|-------|----------|----------|
-| `/` | `home()` | `successfully deployed python application through jenkins!!!!!!!!!, added webhook` |
-| `/health` | `health()` | `{"status": "ok"}` |
+The application returns a different response depending on the route accessed by the user.
 
-### Output Process
+### 1. Successful Output — Home Page
 
-1. Flask matches the incoming request to a route.
-2. The route function returns the configured response.
-3. The browser displays the message.
-4. The terminal displays the Flask startup logs, including the address the server is running on.
+**URL:**
 
-## 📦 Dependencies
+```text
+http://<SERVER-PUBLIC-IP>:5000/
+```
 
-Listed in `requirements.txt`:
 
-| Package | Version |
-|---------|---------|
-| Flask | >= 3.0 |
+The browser displays:
 
-## 🔁 Background – Jenkins Pipeline
+<img width="1917" height="1078" alt="Screenshot 2026-10-18 125307" src="https://github.com/user-attachments/assets/3b4c8dc2-bc79-4010-a357-6dad5a1cecba" />
 
-**Jenkins** is an open-source automation server used to build, test and deploy applications. The `Jenkinsfile` in this project defines a declarative pipeline.
 
-### Pipeline Stages
 
-| Stage | What it does |
-|-------|--------------|
-| **Checkout** | Pulls the latest code from the repository |
-| **Install dependencies** | Creates a virtual environment and installs `requirements.txt` |
-| **Deploy** | Stops the previous instance and starts the new one in the background |
+This response indicates that the home route is responding to HTTP requests.
 
-### Trigger
+### 2. Successful Output — Flask & Docker Page
 
-The pipeline uses `githubPush()`, so a GitHub webhook starts a build every time code is pushed.
+**URL:**
 
-## 🛠️ Deployment Guide
+```text
+http://<SERVER-PUBLIC-IP>:5000/hi
+```
 
-### 1. Launch an EC2 instance on AWS
+The browser displays:
 
-Use a Linux AMI (e.g. Ubuntu or Amazon Linux). In the security group, allow inbound traffic on:
+<img width="1917" height="1078" alt="Screenshot 2026-10-18 125255" src="https://github.com/user-attachments/assets/ab31602f-f363-4fd2-aa40-5195205917e0" />
 
-- **22** (SSH)
-- **8080** (Jenkins)
-- **5000** (Flask app)
+This route demonstrates how Flask can return HTML content to the browser.
 
-### 2. Push the code to GitHub
+### Output Verification
 
-Commit `app.py`, `requirements.txt`, `Jenkinsfile` and `README.md` to a GitHub repository.
+To verify the deployment:
 
-### 3. Install the required packages
+1. Confirm that the application process is running.
+2. Open the server's public IP address in a browser.
+3. Access port `5000` using the home page URL.
+4. Verify the deployment success message.
+5. Open the `/hi` route.
+6. Verify that the Flask and Docker heading appears.
+
+**Important:** The server's security group or firewall must allow inbound traffic on port `5000` for direct browser access. For production deployments, using Nginx as a reverse proxy with HTTPS is generally preferable.
+
+## 🔄 CI/CD Workflow
+
+This project demonstrates how Jenkins and GitHub Webhooks can be used together for automated deployment.
+
+### Workflow
+
+1. The developer modifies the Python application.
+2. The updated code is pushed to the GitHub repository.
+3. GitHub sends a webhook notification to Jenkins.
+4. Jenkins receives the notification and starts the configured job or pipeline.
+5. Jenkins retrieves the latest source code.
+6. The pipeline installs dependencies and performs the configured build or verification steps.
+7. The deployment stage updates or restarts the application on the Linux server, according to the pipeline configuration.
+8. The user accesses the updated application through a web browser.
+
+**Note:** The actual automation depends on the Jenkins job or pipeline configuration. A webhook alone does not perform deployment; Jenkins must be configured to execute the required steps.
+
+## 🚀 Deployment Guide
+
+### 1. Launch a Linux EC2 Instance on AWS
+
+Launch an EC2 instance with a compatible Linux distribution.
+
+Configure the security group to allow SSH access. If you intend to access the application directly, also allow inbound TCP traffic on port `5000` from an appropriate source.
+
+### 2. Install the Required Packages
+
+Run the following command on a compatible Amazon Linux instance:
 
 ```bash
-sudo apt update
-sudo apt install python3 python3-pip python3-venv git -y
+sudo yum install python3 git python3-pip -y
 ```
 
-Then install Jenkins following the official instructions for your OS.
+These packages provide Python, Git, and pip.
 
-### 4. Create the Jenkins pipeline job
-
-1. In Jenkins, create a new **Pipeline** job.
-2. Under **Pipeline**, choose *Pipeline script from SCM* and select **Git**.
-3. Enter your repository URL and branch.
-4. Enable **GitHub hook trigger for GITScm polling**.
-
-### 5. Add the GitHub webhook
-
-In your GitHub repository, go to **Settings → Webhooks → Add webhook**:
-
-- **Payload URL:** `http://<jenkins-server-ip>:8080/github-webhook/`
-- **Content type:** `application/json`
-- **Event:** Just the push event
-
-### 6. Push a commit
-
-Jenkins picks up the push and runs the pipeline automatically.
-
-### 7. Verify the deployment
-
-Open `http://<server-public-ip>:5000` in your browser. You should see:
-
-```
-successfully deployed python application through jenkins!!!!!!!!!, added webhook
-```
-
-## 💻 Run Locally
+### 3. Clone the GitHub Repository
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+sudo git clone https://github.com/Shubham-Dahake/python-project.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd python-project/
+```
+
+### 4. Create a Python Virtual Environment
+
+```bash
+python3 -m venv myenv
+```
+
+Activate the virtual environment:
+
+```bash
+sudo bash myenv/bin/activate
+```
+
+The virtual environment isolates the application's Python packages from the system Python environment.
+
+### 5. Install the Python Dependencies
+
+Check the project files:
+
+```bash
+ls -la
+```
+
+View the dependency file:
+
+```bash
+cat requirements.txt
+```
+
+Install the dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+The dependency file should be named `requirements.txt` to match the installation command.
+
+### 6. Run the Flask Application
+
+For a basic development test, run:
+
+```bash
 python app.py
 ```
 
-Open http://localhost:5000 in your browser.
+The application listens on port `5000` by default.
 
-## 🧯 Troubleshooting
+Open the following URLs in your browser:
 
-| Problem | Fix |
-|---------|-----|
-| Page doesn't load | Check that port 5000 is open in the security group and the app is bound to `0.0.0.0` |
-| Webhook not triggering | Confirm the payload URL ends with `/github-webhook/` and GitHub can reach Jenkins |
-| App stops after the build ends | Keep the `JENKINS_NODE_COOKIE=dontKillMe` setting in the `Deploy` stage |
-| Need logs | Check `app.log` in the Jenkins workspace |
+```text
+http://<SERVER-PUBLIC-IP>:5000/
+http://<SERVER-PUBLIC-IP>:5000/hi
+```
 
-## ✅ Conclusion
+Stop the development server with `Ctrl+C` when you finish testing.
 
-This project demonstrates the basic working of a web application using Python and Flask, deployed automatically with Jenkins. It gives practical experience with HTTP requests, routing, dependency management, CI/CD pipelines and webhook integration.
+### 7. Run the Application Using Gunicorn
 
-## 🧰 Technologies Used
+After the virtual environment is activating and installing Gunicorn.
 
-- **Language:** Python
-- **Framework:** Flask
-- **Package Management:** pip (`requirements.txt`)
-- **Default Application Port:** 5000
+Start Gunicorn with:
+
+```bash
+gunicorn --bind 0.0.0.0:5000 app:app
+```
+
+**Command explanation:**
+
+- `gunicorn` starts the Gunicorn server.
+- `--bind 0.0.0.0:5000` listens on port `5000` on all network interfaces.
+- `app:app` refers to the Flask application object named `app` inside `app.py`.
+
+Keep the process running while testing the application.
+
+
+
+## 🐧 Linux Commands Used
+
+The following commands were used during the project setup and deployment.
+
+| Command | Purpose |
+|---|---|
+| `sudo yum install python3 git python3-pip -y` | Installs Python, Git, and pip. |
+| `sudo git clone <repository-url>` | Clones the GitHub repository. |
+| `ls` | Lists files and directories. |
+| `cd python-project/` | Navigates to the project directory. |
+| `python3 -m venv myenv` | Creates a virtual environment. |
+| `source myenv/bin/activate` | Activates the virtual environment. |
+| `cat requirements.txt` | Displays the dependency file. |
+| `python -m pip install -r requirements.txt` | Installs Python dependencies. |
+| `vim requirements.txt` | Opens the dependency file for editing. |
+| `python app.py` | Runs the Flask development server. |
+| `gunicorn --bind 0.0.0.0:5000 app:app` | Runs the application using Gunicorn. |
+
+**Note:** The `yum` command is appropriate for compatible Amazon Linux releases. Other Linux distributions may use a different package manager.
+
+## 🏁 Conclusion
+
+The Python Flask Application project demonstrates the development and deployment of a Python web application on a Linux server.
+
+It provides practical experience with Python, Flask, Git, GitHub, Linux commands, virtual environments, dependency management, and Gunicorn.
+
+By integrating Jenkins with GitHub Webhooks, the project also demonstrates the fundamentals of CI/CD automation, where repository changes can trigger a configured build and deployment workflow.
+
+This project helped develop an understanding of how application code moves from a source code repository to a running server and how users access the deployed application through a web browser.
+
+### Technologies Used
+
+- **Programming Language:** Python
+- **Web Framework:** Flask
+- **Version Control:** Git
+- **Code Repository:** GitHub
 - **CI/CD Tool:** Jenkins
-- **Trigger:** GitHub Webhook
-- **Hosting:** AWS EC2
+- **Automation Trigger:** GitHub Webhooks
+- **Server Environment:** Linux / AWS EC2
+- **WSGI Server:** Gunicorn
+- **Dependency Management:** pip and Python Virtual Environment
 
 ## 👤 Author
 
-**Shantilal Samrut**
+**Shubham Dahake**
